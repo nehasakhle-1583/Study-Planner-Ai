@@ -1,0 +1,17 @@
+GRANT USAGE ON SCHEMA public TO authenticated;
+CREATE TABLE IF NOT EXISTS public.study_plans (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES auth.users(id), data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE public.study_plans ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Own records" ON public.study_plans;
+CREATE POLICY "Own records" ON public.study_plans FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.study_plans TO authenticated;
+CREATE TABLE IF NOT EXISTS public.saved_study_plans (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES auth.users(id), data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE public.saved_study_plans ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Own records" ON public.saved_study_plans;
+CREATE POLICY "Own records" ON public.saved_study_plans FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.saved_study_plans TO authenticated;
+CREATE TABLE IF NOT EXISTS public.study_progress (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES auth.users(id), data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE public.study_progress ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Own records" ON public.study_progress;
+CREATE POLICY "Own records" ON public.study_progress FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.study_progress TO authenticated;
+NOTIFY pgrst, 'reload schema';
